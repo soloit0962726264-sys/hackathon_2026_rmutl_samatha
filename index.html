@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handedness Analytics Dashboard - สิทธิพงษ์</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css?v=20260623c">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar or Header -->
+        <header class="main-header">
+            <div class="logo-area">
+                <span class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="currentColor"/>
+                    </svg>
+                </span>
+                <div class="logo-text">
+                    <h1>Handedness Analytics</h1>
+                    <p>ระบบวิเคราะห์ความถนัดของมือและพฤติกรรม Learn Non Used</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="status-indicator">
+                    <span class="status-dot green"></span>
+                    <span class="status-text">พร้อมใช้งานสำหรับ สิทธิพงษ์</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ====================================================== -->
+        <!-- Video Upload Panel                                      -->
+        <!-- ====================================================== -->
+        <section class="video-upload-section card glass-panel" id="videoUploadSection">
+            <div class="card-header">
+                <h2>อัพโหลดวิดีโอเพื่อวิเคราะห์ (Video Upload for Analysis)</h2>
+                <span class="badge badge-gold">สำหรับ สิทธิพงษ์</span>
+            </div>
+            <div class="card-body">
+                <div class="upload-layout">
+                    <!-- Drop Zone -->
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="videoFileInput" accept="video/*" hidden>
+                        <div class="drop-zone-content" id="dropZoneContent">
+                            <div class="drop-icon">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4C9.11 4 6.6 5.64 5.35 8.04C2.34 8.36 0 10.91 0 14C0 17.31 2.69 20 6 20H19C21.76 20 24 17.76 24 15C24 12.36 21.95 10.22 19.35 10.04ZM14 13V17H10V13H7L12 8L17 13H14Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <p class="drop-text-main">ลากและวางไฟล์วิดีโอที่นี่</p>
+                            <p class="drop-text-sub">หรือ</p>
+                            <button class="btn btn-primary" id="btnBrowseFile">เลือกไฟล์จากเครื่อง</button>
+                            <p class="drop-text-formats">รองรับ: MP4, MOV, AVI, MKV, WebM</p>
+                        </div>
+                        <!-- Preview area shown after upload -->
+                        <div class="video-preview-area" id="videoPreviewArea" style="display:none;">
+                            <video id="uploadedVideoPlayer" controls></video>
+                            <button class="btn-remove-video" id="btnRemoveVideo" title="ลบวิดีโอ">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Extracted Metadata Panel -->
+                    <div class="video-metadata-panel" id="videoMetadataPanel">
+                        <h3>ข้อมูลวิดีโอที่ตรวจพบ (Extracted Metadata)</h3>
+                        <div class="metadata-list" id="metadataList">
+                            <div class="metadata-placeholder">
+                                <p>ยังไม่ได้อัพโหลดวิดีโอ กรุณาเลือกหรือลากไฟล์ลงในกล่องด้านซ้าย</p>
+                            </div>
+                        </div>
+                        <div class="metadata-row-grid" id="metadataRowGrid" style="display:none;">
+                            <div class="meta-item">
+                                <span class="meta-label">ชื่อไฟล์ (File Name)</span>
+                                <span class="meta-value" id="metaFileName">-</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">ขนาดไฟล์ (File Size)</span>
+                                <span class="meta-value" id="metaFileSize">-</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">ประเภทไฟล์ (Format)</span>
+                                <span class="meta-value" id="metaFileType">-</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">ความละเอียด (Resolution)</span>
+                                <span class="meta-value" id="metaResolution">-</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">ความยาว (Duration)</span>
+                                <span class="meta-value" id="metaDuration">-</span>
+                            </div>
+                            <div class="meta-item highlight-meta">
+                                <span class="meta-label">Frame Rate ที่ตรวจพบ (Detected FPS)</span>
+                                <span class="meta-value" id="metaFPS">-</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">จำนวนเฟรมทั้งหมด (Total Frames Est.)</span>
+                                <span class="meta-value" id="metaTotalFrames">-</span>
+                            </div>
+                        </div>
+                        <div class="upload-action-row" id="uploadActionRow" style="display:none;">
+                            <button class="btn btn-primary" id="btnStartAnalysis">🔍 เริ่มวิเคราะห์วิดีโอนี้</button>
+                            <span class="action-note">ระบบจะอัปเดตแดชบอร์ดด้านล่างโดยอัตโนมัติ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload progress bar -->
+                <div class="upload-progress-container" id="uploadProgressContainer" style="display:none;">
+                    <div class="upload-progress-bar-wrap">
+                        <div class="upload-progress-fill" id="uploadProgressFill"></div>
+                    </div>
+                    <span class="upload-progress-text" id="uploadProgressText">กำลังประมวลผล...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Cards Row -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon blue">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 6H3V18H21V6ZM19 16H5V8H19V16ZM7 10H9V14H7V10ZM15 10H17V14H15V10ZM11 10H13V14H11V10Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3>Frame Rate Extraction</h3>
+                    <div class="kpi-value-group">
+                        <span class="kpi-value" id="kpi-fps">60.00</span>
+                        <span class="kpi-unit">fps</span>
+                    </div>
+                    <p class="kpi-desc">ดึงค่าจากวิดีโอต้นฉบับเสร็จสมบูรณ์</p>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon purple">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 6H2V20C2 21.1 2.9 22 4 22H18V20H4V6ZM20 2H8C6.9 2 6 2.9 6 4V16C6 17.1 6.9 18 8 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM20 16H8V4H20V16Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3>Total Processed Frames</h3>
+                    <div class="kpi-value-group">
+                        <span class="kpi-value" id="kpi-frames">8,640</span>
+                        <span class="kpi-unit">เฟรม</span>
+                    </div>
+                    <p class="kpi-desc">ระยะเวลารวม 144.0 วินาที</p>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon gold">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 11.75C8.31 11.75 7.75 11.19 7.75 10.5C7.75 9.81 8.31 9.25 9 9.25C9.69 9.25 10.25 9.81 10.25 10.5C10.25 11.19 9.69 11.75 9 11.75ZM15 11.75C14.31 11.75 13.75 11.19 13.75 10.5C13.75 9.81 14.31 9.25 15 9.25C15.69 9.25 16.25 9.81 16.25 10.5C16.25 11.19 15.69 11.75 15 11.75ZM12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 11.45 4.05 10.91 4.14 10.38C4.55 10.77 5.11 11 5.75 11C7 11 8 10 8 8.75C8 8.44 7.94 8.15 7.82 7.89C8.98 7.33 10.4 7 12 7C13.6 7 15.02 7.33 16.18 7.89C16.06 8.15 16 8.44 16 8.75C16 10 17 11 18.25 11C18.89 11 19.45 10.77 19.86 10.38C19.95 10.91 20 11.45 20 12C20 16.41 16.41 20 12 20Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3>Dominant Hand (Center)</h3>
+                    <div class="kpi-value-group">
+                        <span class="kpi-value" id="kpi-dominant">มือขวา</span>
+                    </div>
+                    <p class="kpi-desc" id="kpi-dominant-ratio">สัดส่วนในพื้นที่ตรงกลาง 82%</p>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon red">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19ZM11.5 6H12.5V12.5H11.5V6ZM11.5 14H12.5V15H11.5V14Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3>Ambiguity Decision</h3>
+                    <div class="kpi-value-group">
+                        <span class="kpi-value" id="kpi-ambiguity">ชัดเจน</span>
+                    </div>
+                    <p class="kpi-desc" id="kpi-ambiguity-method">เกณฑ์ตัดสินทวิภาค (Binary)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Layout Grid -->
+        <div class="dashboard-grid">
+            <!-- Left Panel: Live Simulation -->
+            <div class="grid-col-8 card glass-panel">
+                <div class="card-header">
+                    <h2>โปรแกรมจำลองและวิเคราะห์ตำแหน่งมือ (Gameplay Analysis Simulator)</h2>
+                    <span class="badge">ความแม่นยำ 98.4%</span>
+                </div>
+                <div class="card-body simulation-section">
+                    <div class="canvas-container">
+                        <canvas id="simulationCanvas" width="600" height="360"></canvas>
+                        <div class="canvas-overlay-ui">
+                            <span class="indicator-hand left-indicator" id="leftHandIndicator">มือซ้าย: Off-screen</span>
+                            <span class="indicator-hand right-indicator" id="rightHandIndicator">มือขวา: Active</span>
+                        </div>
+                    </div>
+                    <div class="simulation-controls">
+                        <button class="btn btn-primary" id="btnPlayPause">
+                            <span class="btn-icon">▶</span> <span class="btn-text">เริ่มจำลอง</span>
+                        </button>
+                        <button class="btn btn-secondary" id="btnReset">รีเซ็ต</button>
+                        <div class="control-group">
+                            <label for="selectSpeed">ความเร็ว:</label>
+                            <select id="selectSpeed" class="select-input">
+                                <option value="1">1.0x (ปกติ)</option>
+                                <option value="1.5">1.5x</option>
+                                <option value="2">2.0x (เร็ว)</option>
+                            </select>
+                        </div>
+                        <div class="current-frame-info">
+                            <span>ด่าน: <strong id="simStage">1</strong></span>
+                            <span>เฟรมปัจจุบัน: <strong id="simFrame">0</strong> / 2400</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Center 3x3 Grid Analysis -->
+            <div class="grid-col-4 card glass-panel">
+                <div class="card-header">
+                    <h2>วิเคราะห์พื้นที่ส่วนกลาง (Center 3x3 Grid)</h2>
+                </div>
+                <div class="card-body central-grid-analysis">
+                    <p class="section-description">
+                        สัดส่วนการตรวจจับพฤติกรรมมือ/แขนใน <strong>ช่องตรงกลาง (Center Grid)</strong> เพื่อวิเคราะห์ความถนัดตามหลัก "learn non used"
+                    </p>
+                    <div class="grid-3x3-visualization">
+                        <div class="grid-cell" data-cell="1">1</div>
+                        <div class="grid-cell" data-cell="2">2</div>
+                        <div class="grid-cell" data-cell="3">3</div>
+                        <div class="grid-cell" data-cell="4">4</div>
+                        <div class="grid-cell center-active" data-cell="5">
+                            <div class="center-content">
+                                <span class="cell-label">ช่องกลาง</span>
+                                <span class="cell-value" id="centerActiveValue">82%</span>
+                            </div>
+                        </div>
+                        <div class="grid-cell" data-cell="6">6</div>
+                        <div class="grid-cell" data-cell="7">7</div>
+                        <div class="grid-cell" data-cell="8">8</div>
+                        <div class="grid-cell" data-cell="9">9</div>
+                    </div>
+                    
+                    <div class="grid-stats">
+                        <div class="stat-row">
+                            <span class="stat-dot right-color"></span>
+                            <span class="stat-name">การใช้มือขวาในช่องกลาง</span>
+                            <span class="stat-val font-number" id="rightCenterPct">82.4%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-dot left-color"></span>
+                            <span class="stat-name">การใช้มือซ้ายในช่องกลาง</span>
+                            <span class="stat-val font-number" id="leftCenterPct">17.6%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage Hand Usage Count Card -->
+            <div class="grid-col-6 card glass-panel">
+                <div class="card-header">
+                    <h2>ความถี่การใช้มือในแต่ละด่าน (Stage Hand Usage Count)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="position: relative; height:240px; width:100%">
+                        <canvas id="handUsageChart"></canvas>
+                    </div>
+                    <div class="touch-characteristic-panel">
+                        <h4>ลักษณะการสัมผัสเด่น (Touch Characteristics)</h4>
+                        <div class="characteristic-grid">
+                            <div class="char-pill">
+                                <span class="char-icon">⚡</span>
+                                <div class="char-info">
+                                    <span class="char-title">มือขวา: แตะเร็วเฉียบพลัน</span>
+                                    <span class="char-sub">สัดส่วน 89% ในด่านความไวสูง</span>
+                                </div>
+                            </div>
+                            <div class="char-pill">
+                                <span class="char-icon">🕒</span>
+                                <div class="char-info">
+                                    <span class="char-title">มือซ้าย: แตะค้าง/ประคอง</span>
+                                    <span class="char-sub">ใช้ช่วยพยุงและควบคุมทิศทาง</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speed & Stage Completion Card -->
+            <div class="grid-col-6 card glass-panel">
+                <div class="card-header">
+                    <h2>ความเร็วตอบสนอง & จำนวนเฟรมที่ใช้ (Speed & Completion Time)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="position: relative; height:240px; width:100%">
+                        <canvas id="reactionTimeChart"></canvas>
+                    </div>
+                    <div class="frame-count-table-container">
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th>ด่านที่ (Stage)</th>
+                                    <th>จำนวนเฟรมที่ใช้ (ซ้าย)</th>
+                                    <th>จำนวนเฟรมที่ใช้ (ขวา)</th>
+                                    <th>ประเมินประสิทธิภาพ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="stage-cell">ด่าน 1 (ความแม่นยำ)</td>
+                                    <td class="font-number">210 เฟรม</td>
+                                    <td class="font-number">120 เฟรม</td>
+                                    <td><span class="badge badge-success">มือขวาเร็วกว่า 42%</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="stage-cell">ด่าน 2 (การติดตามเป้าหมาย)</td>
+                                    <td class="font-number">340 เฟรม</td>
+                                    <td class="font-number">180 เฟรม</td>
+                                    <td><span class="badge badge-success">มือขวาเร็วกว่า 47%</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="stage-cell">ด่าน 3 (ความเร็วตอบสนอง)</td>
+                                    <td class="font-number">190 เฟรม</td>
+                                    <td class="font-number">95 เฟรม</td>
+                                    <td><span class="badge badge-success">มือขวาเร็วกว่า 50%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logit Regression Model Section -->
+            <div class="grid-col-12 card glass-panel model-simulator-card">
+                <div class="card-header">
+                    <h2>แบบจำลองวิเคราะห์แนวโน้มความถนัดระดับพรีเมียม (Logit Regression Simulator)</h2>
+                    <span class="badge badge-gold">สำหรับเสนอ สิทธิพงษ์</span>
+                </div>
+                <div class="card-body">
+                    <div class="model-grid">
+                        <!-- Inputs Column -->
+                        <div class="model-inputs">
+                            <h3>ปรับตั้งค่าตัวแปรวิเคราะห์ (Predictor Input Sliders)</h3>
+                            
+                            <div class="simulator-slider-group">
+                                <div class="slider-header">
+                                    <label for="sliderCenterRatio">สัดส่วนการเคลื่อนไหวของมือขวาในช่องกลาง</label>
+                                    <span class="slider-value" id="valCenterRatio">75%</span>
+                                </div>
+                                <input type="range" id="sliderCenterRatio" min="0" max="100" value="75" class="slider-input">
+                                <div class="slider-labels">
+                                    <span>ใช้มือซ้าย 100%</span>
+                                    <span>สมดุล (50/50)</span>
+                                    <span>ใช้มือขวา 100%</span>
+                                </div>
+                            </div>
+
+                            <div class="simulator-slider-group">
+                                <div class="slider-header">
+                                    <label for="sliderSpeedDiff">ความเร็วเฉลี่ยในการตอบสนอง (ขวา เร็วกว่า ซ้าย)</label>
+                                    <span class="slider-value" id="valSpeedDiff">150 ms</span>
+                                </div>
+                                <input type="range" id="sliderSpeedDiff" min="-300" max="300" value="150" class="slider-input">
+                                <div class="slider-labels">
+                                    <span>มือซ้ายเร็วกว่า</span>
+                                    <span>เท่ากัน (0 ms)</span>
+                                    <span>มือขวาเร็วกว่า</span>
+                                </div>
+                            </div>
+
+                            <div class="simulator-slider-group">
+                                <div class="slider-header">
+                                    <label for="sliderTotalTouches">อัตราส่วนจำนวนครั้งแตะของมือขวาต่อมือซ้าย</label>
+                                    <span class="slider-value" id="valTotalTouches">3.0 เท่า</span>
+                                </div>
+                                <input type="range" id="sliderTotalTouches" min="10" max="100" value="30" class="slider-input">
+                                <div class="slider-labels">
+                                    <span>1.0 (ซ้าย=ขวา)</span>
+                                    <span>5.0 เท่า</span>
+                                    <span>10.0 เท่า</span>
+                                </div>
+                            </div>
+
+                            <div class="method-selector-group">
+                                <h4>เกณฑ์วิเคราะห์กรณีความถนัดกำกวม (Bilateral Handedness Handling)</h4>
+                                <div class="radio-group">
+                                    <label class="radio-container">
+                                        <input type="radio" name="bilateralMethod" value="multinomial" checked>
+                                        <span class="radio-checkmark"></span>
+                                        <div class="radio-label-text">
+                                            <strong>แบบจำลอง 3 คลาสย่อย (Multinomial Class)</strong>
+                                            <p>แยกแยะ "ถนัดทั้งสองข้าง" ออกเป็นคลาสอิสระทันทีเพื่อความแม่นยำ</p>
+                                        </div>
+                                    </label>
+                                    <label class="radio-container">
+                                        <input type="radio" name="bilateralMethod" value="threshold">
+                                        <span class="radio-checkmark"></span>
+                                        <div class="radio-label-text">
+                                            <strong>เกณฑ์ตัดสินเชิงทวิภาค (Threshold Criterion)</strong>
+                                            <p>หากสัดส่วนมือหลักต่ำกว่า 60% จะสรุปเป็น "ถนัดทั้งสองข้าง" โดยอัตโนมัติ</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Outputs Column -->
+                        <div class="model-outputs">
+                            <h3>ผลการคำนวณและพยากรณ์โอกาสความถนัด</h3>
+                            
+                            <div class="prediction-gauge-container">
+                                <div class="gauge-tracks">
+                                    <div class="gauge-track-label">โอกาสถนัดซ้าย (Probability Left)</div>
+                                    <div class="gauge-bar-wrapper">
+                                        <div class="gauge-fill left-fill" id="barProbLeft" style="width: 10%;"></div>
+                                        <span class="gauge-percentage-label" id="lblProbLeft">10.0%</span>
+                                    </div>
+                                </div>
+
+                                <div class="gauge-tracks" id="gaugeTrackBilateral">
+                                    <div class="gauge-track-label">โอกาสถนัดสองข้าง (Probability Bilateral)</div>
+                                    <div class="gauge-bar-wrapper">
+                                        <div class="gauge-fill bilateral-fill" id="barProbBilateral" style="width: 15%;"></div>
+                                        <span class="gauge-percentage-label" id="lblProbBilateral">15.0%</span>
+                                    </div>
+                                </div>
+
+                                <div class="gauge-tracks">
+                                    <div class="gauge-track-label">โอกาสถนัดขวา (Probability Right)</div>
+                                    <div class="gauge-bar-wrapper">
+                                        <div class="gauge-fill right-fill" id="barProbRight" style="width: 75%;"></div>
+                                        <span class="gauge-percentage-label" id="lblProbRight">75.0%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="executive-summary-box">
+                                <h4>
+                                    <span class="summary-icon">📝</span>
+                                    บทสรุปวิเคราะห์สำหรับ สิทธิพงษ์ (Executive Summary)
+                                </h4>
+                                <div class="summary-content" id="executiveSummaryText">
+                                    กำลังวิเคราะห์ข้อมูล...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>© 2026 ระบบประมวลผลข้อมูลทางจิตวิทยาและกลศาสตร์การเคลื่อนไหว. สงวนลิขสิทธิ์.</p>
+        </footer>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js?v=20260623c"></script>
+</body>
+</html>
